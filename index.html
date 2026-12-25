@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaun sa AI? — Claude, Gemini ya ChatGPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#1B2340; --muted:#5A6380; --line:#D5DAE6;
+  --claude:#B8552F; --gemini:#2F62D6; --gpt:#16806A; --accent:#1B2340;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121729; --surface:#1C2238; --ink:#E9ECF5; --muted:#A3ABC4; --line:#2E3654;
+    --claude:#E58A63; --gemini:#7FA2F2; --gpt:#4FC3A5; --accent:#E9ECF5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121729; --surface:#1C2238; --ink:#E9ECF5; --muted:#A3ABC4; --line:#2E3654;
+  --claude:#E58A63; --gemini:#7FA2F2; --gpt:#4FC3A5; --accent:#E9ECF5;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Mukta","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:2rem;line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:-0.01em}
+.sub{color:var(--muted);margin:0 0 22px}
+textarea{width:100%;min-height:110px;resize:vertical;border:2px solid var(--line);border-radius:14px;
+  background:var(--surface);color:var(--ink);padding:14px 16px;font:inherit;font-size:1.05rem}
+textarea:focus{outline:none;border-color:var(--accent)}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gemini);outline-offset:2px}
+.primary{background:var(--accent);color:var(--bg);flex:1}
+.ghost{background:transparent;color:var(--muted);border:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chip{font-weight:500;font-size:.95rem;padding:7px 12px;border-radius:999px;background:var(--surface);
+  color:var(--ink);border:1px solid var(--line)}
+#result{margin-top:28px;display:none}
+.verdict{border-radius:18px;padding:22px 22px 20px;color:#fff;background:var(--claude)}
+.verdict.gemini{background:var(--gemini)} .verdict.gpt{background:var(--gpt)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .verdict{color:#10131f} }
+.verdict small{font-size:1rem;opacity:.9}
+.verdict .name{font-size:clamp(2.6rem,12vw,4.2rem);font-weight:800;line-height:1;margin:4px 0 12px}
+.verdict p{margin:0 0 16px;font-size:1.05rem}
+.open{display:inline-block;background:rgba(255,255,255,.95);color:#1B2340;text-decoration:none;
+  font-weight:700;padding:11px 18px;border-radius:12px}
+.second{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.second b{font-weight:700}
+.second a{color:var(--ink)}
+.note{color:var(--muted);font-size:.95rem;margin-top:10px}
+details{margin-top:34px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;font-weight:700}
+.guide{margin-top:12px}
+.guide h3{margin:16px 0 4px;font-size:1.1rem}
+.guide p{margin:0;color:var(--muted)}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:8px;vertical-align:.05em}
+@media (prefers-reduced-motion: no-preference){
+  #result.show .verdict{animation:pop .28s ease-out}
+  @keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>किससे पूछूँ?</h1>
+  <p class="sub">अपना सवाल लिखो — ये बता देगा कि Claude, Gemini या ChatGPT में से किससे पूछना ज़्यादा सही रहेगा।</p>
+
+  <label for="q" style="position:absolute;left:-9999px">आपका सवाल</label>
+  <textarea id="q" placeholder="जैसे: मेरी YouTube shorts के लिए animation बनाओ… या: इस video का summary दो…"></textarea>
+  <div class="row">
+    <button class="primary" id="go">बताओ किससे पूछूँ</button>
+    <button class="ghost" id="clear">साफ़ करो</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <section id="result" aria-live="polite">
+    <div class="verdict" id="verdict">
+      <small>इसके लिए सबसे सही</small>
+      <div class="name" id="vname">Claude</div>
+      <p id="vwhy"></p>
+      <a class="open" id="vopen" href="#" target="_blank" rel="noopener">सवाल copy करके खोलो</a>
+    </div>
+    <div class="second" id="second"></div>
+    <p class="note" id="copied"></p>
+  </section>
+
+  <details>
+    <summary>तीनों किस काम के लिए अच्छे हैं</summary>
+    <div class="guide">
+      <h3><span class="dot" style="background:var(--claude)"></span>Claude</h3>
+      <p>लंबा लिखना और सुधारना (application, essay, script, report), coding और website/tool बनाना, PDF या लंबे notes समझना, पढ़ाई में step-by-step समझना, animation वाले code-based videos।</p>
+      <h3><span class="dot" style="background:var(--gemini)"></span>Gemini</h3>
+      <p>Google से जुड़े काम — YouTube video का summary, Gmail, Drive, Google Maps (रास्ता, पास की जगहें), ताज़ा खबर, मौसम, train/flight, daam check करना।</p>
+      <h3><span class="dot" style="background:var(--gpt)"></span>ChatGPT</h3>
+      <p>Photo/image बनाना या edit करना (thumbnail, poster, cartoon), आवाज़ में बात करके English speaking या interview practice, जल्दी के छोटे-मोटे सवाल।</p>
+    </div>
+  </details>
+</main>
+
+<script>
+const AI = {
+  claude:{name:"Claude", cls:"", url:"https://claude.ai/new"},
+  gemini:{name:"Gemini", cls:"gemini", url:"https://gemini.google.com/app"},
+  gpt:{name:"ChatGPT", cls:"gpt", url:"https://chatgpt.com/"}
+};
+
+// [keywords, reason] per AI — Hindi, Hinglish aur English dono
+const RULES = {
+  claude:[
+    [["code","coding","program","python","html","css","javascript","java","sql","bug","error","website","web page","app bana","tool bana","software","कोड","प्रोग्राम","वेबसाइट"],"Coding, website और tool बनाने में Claude सबसे भरोसेमंद है।"],
+    [["essay","letter","application","email","mail likh","likho","likh do","लिखो","लिख दो","पत्र","आवेदन","निबंध","script","स्क्रिप्ट","story","कहानी","speech","भाषण","rewrite","सुधार","resume","cv","report","रिपोर्ट"],"लिखने और सुधारने (application, script, report) में Claude की भाषा सबसे साफ़ और natural होती है।"],
+    [["pdf","document","notes","नोट्स","chapter","अध्याय","summary of this","समझाओ","samjhao","explain","assignment","project","bca","exam","परीक्षा","पढ़ाई","padhai","b.ed","syllabus"],"लंबे notes/PDF समझने और पढ़ाई step-by-step समझाने में Claude बहुत अच्छा है।"],
+    [["animation","animated","एनीमेशन","shorts banao","video code","diagram","chart","presentation","slides"],"Code से animation, diagram और slides बनाने के लिए Claude सही है।"]
+  ],
+  gemini:[
+    [["youtube","यूट्यूब","video link","video ka summary","वीडियो का"],"YouTube Google का है — Gemini सीधे video देखकर summary दे सकता है।"],
+    [["gmail","drive","google doc","google sheet","sheets","calendar","google photos","जीमेल"],"Gmail, Drive, Calendar जैसे Google apps से Gemini सीधे जुड़ा है।"],
+    [["map","maps","rasta","रास्ता","route","nearby","paas me","पास में","kitna door","कितनी दूर","hotel","restaurant","dhaba","ढाबा"],"रास्ता और आस-पास की जगहें Google Maps से Gemini अच्छे से बताता है।"],
+    [["news","khabar","खबर","समाचार","aaj","आज","today","latest","mausam","मौसम","weather","train","ट्रेन","flight","score","match","cricket","क्रिकेट","price","daam","दाम","कीमत"],"ताज़ा जानकारी (खबर, मौसम, train, daam) के लिए Gemini Google Search से जल्दी सही जवाब लाता है।"]
+  ],
+  gpt:[
+    [["image","photo","फोटो","picture","तस्वीर","thumbnail","थंबनेल","poster","पोस्टर","logo","लोगो","drawing","cartoon","कार्टून","ghibli","wallpaper","banner"],"Image/photo बनाने और edit करने के लिए ChatGPT सबसे आसान है।"],
+    [["voice","आवाज़","awaaz","bol kar","बोलकर","speaking","spoken english","english bolna","interview practice","conversation practice","baat karo","बात करो"],"आवाज़ में बात करके practice करने के लिए ChatGPT का voice mode बढ़िया है।"],
+    [["joke","चुटकुला","shayari","शायरी","quick","jaldi","जल्दी","मज़ेदार"],"छोटे-मोटे मज़ेदार या जल्दी वाले सवालों के लिए ChatGPT ठीक रहता है।"]
+  ]
+};
+
+const CHIPS = [
+  ["Thumbnail बनाओ","मेरे YouTube shorts के लिए thumbnail photo बनाओ"],
+  ["Video summary","इस YouTube video का summary बताओ"],
+  ["Application लिखो","छुट्टी के लिए application लिखो"],
+  ["Coding","Python में एक calculator program बनाओ"],
+  ["रास्ता","प्रयागराज से कानपुर का रास्ता बताओ"],
+  ["English practice","मुझसे English में बात करके speaking practice कराओ"]
+];
+
+function score(text){
+  const t = " " + text.toLowerCase() + " ";
+  const out = {};
+  for (const ai in RULES){
+    out[ai] = {pts:0, reasons:[]};
+    for (const [words, reason] of RULES[ai]){
+      const hits = words.filter(w => t.includes(w.toLowerCase())).length;
+      if (hits){ out[ai].pts += hits; out[ai].reasons.push(reason); }
+    }
+  }
+  return out;
+}
+
+function decide(){
+  const text = document.getElementById("q").value.trim();
+  const res = document.getElementById("result");
+  if (!text){ document.getElementById("q").focus(); return; }
+  const s = score(text);
+  const ranked = Object.keys(s).sort((a,b)=> s[b].pts - s[a].pts);
+  let best = ranked[0], second = ranked[1];
+  const none = s[best].pts === 0;
+  if (none){ best = "claude"; second = null; }
+
+  const v = document.getElementById("verdict");
+  v.className = "verdict " + AI[best].cls;
+  document.getElementById("vname").textContent = AI[best].name;
+  document.getElementById("vwhy").textContent = none
+    ? "इस सवाल में कोई ख़ास काम नहीं दिखा, तो तीनों चल जाएँगे। समझाने और लिखने वाले आम सवालों के लिए Claude अच्छा default है।"
+    : s[best].reasons[0];
+  const open = document.getElementById("vopen");
+  open.href = AI[best].url;
+  open.onclick = () => copyQ(text);
+
+  const sec = document.getElementById("second");
+  if (second && s[second].pts > 0){
+    sec.style.display = "block";
+    sec.innerHTML = "";
+    const b = document.createElement("b"); b.textContent = "दूसरा option: " + AI[second].name + " — ";
+    const span = document.createElement("span"); span.textContent = s[second].reasons[0] + " ";
+    const a = document.createElement("a"); a.href = AI[second].url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "खोलो"; a.onclick = () => copyQ(text);
+    sec.append(b, span, a);
+  } else { sec.style.display = "none"; }
+
+  document.getElementById("copied").textContent = "";
+  res.style.display = "block";
+  res.classList.remove("show"); void res.offsetWidth; res.classList.add("show");
+  res.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function copyQ(text){
+  const n = document.getElementById("copied");
+  try {
+    navigator.clipboard.writeText(text).then(
+      () => n.textContent = "सवाल copy हो गया — वहाँ जाकर paste कर दो।",
+      () => n.textContent = "Copy नहीं हुआ — सवाल खुद copy करके paste करो।");
+  } catch(e){ n.textContent = "Copy नहीं हुआ — सवाल खुद copy करके paste करो।"; }
+}
+
+document.getElementById("go").onclick = decide;
+document.getElementById("clear").onclick = () => {
+  document.getElementById("q").value = "";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("q").focus();
+};
+document.getElementById("q").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) decide();
+});
+const chipBox = document.getElementById("chips");
+for (const [label, q] of CHIPS){
+  const c = document.createElement("button");
+  c.className = "chip"; c.textContent = label;
+  c.onclick = () => { document.getElementById("q").value = q; decide(); };
+  chipBox.append(c);
+}
+</script>
+</body>
+</html>
