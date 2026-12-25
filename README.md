@@ -1,16 +1,16 @@
-# किससे पूछूँ? (Kaun sa AI?)
+# Which AI?
 
-एक छोटा सा web tool जो आपका सवाल पढ़कर बताता है कि उसे **Claude**, **Gemini** या **ChatGPT** में से किससे पूछना सबसे सही रहेगा।
+A small web tool that reads your question and suggests whether **Claude**, **Gemini** or **ChatGPT** is the best one to ask.
 
-A small web tool that reads your question (Hindi, Hinglish or English) and suggests whether Claude, Gemini or ChatGPT is the best fit for it.
+**Live:** https://mastermorn.github.io/Which-AI/
 
-## कैसे काम करता है
-- सवाल में आए keywords देखकर हर AI को points मिलते हैं।
-- सबसे ज़्यादा points वाला AI सुझाया जाता है, साथ में दूसरा option भी।
-- Button दबाने पर सवाल copy होकर सही app खुल जाता है।
+## How it works
+- Each AI scores points for keywords found in your question (English, Hinglish or Hindi).
+- The highest scorer is suggested, along with a second option.
+- One tap copies your question and opens the suggested AI.
 
-## Use करें
-सीधे `index.html` browser में खोलें — कोई install या login नहीं चाहिए।
+## Use it
+Open the live link, or open `index.html` in any browser. No install or login needed.
 
 ## Made by
 Prabhat — BCA student (AI & Design)

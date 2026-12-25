@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kaun sa AI? — Claude, Gemini ya ChatGPT</title>
+<title>Which AI? — Claude, Gemini or ChatGPT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -73,38 +73,38 @@ summary{cursor:pointer;font-weight:700}
 </head>
 <body>
 <main>
-  <h1>किससे पूछूँ?</h1>
-  <p class="sub">अपना सवाल लिखो — ये बता देगा कि Claude, Gemini या ChatGPT में से किससे पूछना ज़्यादा सही रहेगा।</p>
+  <h1>Which AI should I ask?</h1>
+  <p class="sub">Type your question and find out whether Claude, Gemini or ChatGPT is the best one to ask.</p>
 
-  <label for="q" style="position:absolute;left:-9999px">आपका सवाल</label>
-  <textarea id="q" placeholder="जैसे: मेरी YouTube shorts के लिए animation बनाओ… या: इस video का summary दो…"></textarea>
+  <label for="q" style="position:absolute;left:-9999px">Your question</label>
+  <textarea id="q" placeholder="e.g. Make an animation for my YouTube Shorts… or: Summarize this video…"></textarea>
   <div class="row">
-    <button class="primary" id="go">बताओ किससे पूछूँ</button>
-    <button class="ghost" id="clear">साफ़ करो</button>
+    <button class="primary" id="go">Tell me which AI</button>
+    <button class="ghost" id="clear">Clear</button>
   </div>
 
   <div class="chips" id="chips"></div>
 
   <section id="result" aria-live="polite">
     <div class="verdict" id="verdict">
-      <small>इसके लिए सबसे सही</small>
+      <small>Best for this</small>
       <div class="name" id="vname">Claude</div>
       <p id="vwhy"></p>
-      <a class="open" id="vopen" href="#" target="_blank" rel="noopener">सवाल copy करके खोलो</a>
+      <a class="open" id="vopen" href="#" target="_blank" rel="noopener">Copy question &amp; open</a>
     </div>
     <div class="second" id="second"></div>
     <p class="note" id="copied"></p>
   </section>
 
   <details>
-    <summary>तीनों किस काम के लिए अच्छे हैं</summary>
+    <summary>What each AI is best at</summary>
     <div class="guide">
       <h3><span class="dot" style="background:var(--claude)"></span>Claude</h3>
-      <p>लंबा लिखना और सुधारना (application, essay, script, report), coding और website/tool बनाना, PDF या लंबे notes समझना, पढ़ाई में step-by-step समझना, animation वाले code-based videos।</p>
+      <p>Writing and editing long text (applications, essays, scripts, reports), coding and building websites or tools, understanding PDFs and long notes, step-by-step study help, and code-based animated videos.</p>
       <h3><span class="dot" style="background:var(--gemini)"></span>Gemini</h3>
-      <p>Google से जुड़े काम — YouTube video का summary, Gmail, Drive, Google Maps (रास्ता, पास की जगहें), ताज़ा खबर, मौसम, train/flight, daam check करना।</p>
+      <p>Anything tied to Google: YouTube video summaries, Gmail, Drive, Google Maps (directions, places nearby), latest news, weather, trains and flights, and checking prices.</p>
       <h3><span class="dot" style="background:var(--gpt)"></span>ChatGPT</h3>
-      <p>Photo/image बनाना या edit करना (thumbnail, poster, cartoon), आवाज़ में बात करके English speaking या interview practice, जल्दी के छोटे-मोटे सवाल।</p>
+      <p>Creating or editing images (thumbnails, posters, cartoons), voice conversations for spoken English or interview practice, and quick everyday questions.</p>
     </div>
   </details>
 </main>
@@ -116,34 +116,34 @@ const AI = {
   gpt:{name:"ChatGPT", cls:"gpt", url:"https://chatgpt.com/"}
 };
 
-// [keywords, reason] per AI — Hindi, Hinglish aur English dono
+// [keywords, reason] per AI — matches English, Hinglish and Hindi input
 const RULES = {
   claude:[
-    [["code","coding","program","python","html","css","javascript","java","sql","bug","error","website","web page","app bana","tool bana","software","कोड","प्रोग्राम","वेबसाइट"],"Coding, website और tool बनाने में Claude सबसे भरोसेमंद है।"],
-    [["essay","letter","application","email","mail likh","likho","likh do","लिखो","लिख दो","पत्र","आवेदन","निबंध","script","स्क्रिप्ट","story","कहानी","speech","भाषण","rewrite","सुधार","resume","cv","report","रिपोर्ट"],"लिखने और सुधारने (application, script, report) में Claude की भाषा सबसे साफ़ और natural होती है।"],
-    [["pdf","document","notes","नोट्स","chapter","अध्याय","summary of this","समझाओ","samjhao","explain","assignment","project","bca","exam","परीक्षा","पढ़ाई","padhai","b.ed","syllabus"],"लंबे notes/PDF समझने और पढ़ाई step-by-step समझाने में Claude बहुत अच्छा है।"],
-    [["animation","animated","एनीमेशन","shorts banao","video code","diagram","chart","presentation","slides"],"Code से animation, diagram और slides बनाने के लिए Claude सही है।"]
+    [["code","coding","program","python","html","css","javascript","java","sql","bug","error","website","web page","app bana","tool bana","software","debug","script","कोड","प्रोग्राम","वेबसाइट"],"Claude is the most reliable for coding and building websites and tools."],
+    [["essay","letter","write","draft","proofread","grammar","application","email","mail likh","likho","likh do","लिखो","लिख दो","पत्र","आवेदन","निबंध","स्क्रिप्ट","story","कहानी","speech","भाषण","rewrite","सुधार","resume","cv","report","रिपोर्ट"],"For writing and editing (applications, scripts, reports), Claude's language is the clearest and most natural."],
+    [["pdf","document","notes","नोट्स","chapter","अध्याय","summary of this","समझाओ","samjhao","explain","summarize","study","assignment","project","bca","exam","परीक्षा","पढ़ाई","padhai","b.ed","syllabus"],"Claude is great at working through long notes and PDFs and explaining topics step by step."],
+    [["animation","animated","एनीमेशन","shorts banao","video code","diagram","chart","presentation","slides"],"Claude is the right pick for code-based animations, diagrams and slides."]
   ],
   gemini:[
-    [["youtube","यूट्यूब","video link","video ka summary","वीडियो का"],"YouTube Google का है — Gemini सीधे video देखकर summary दे सकता है।"],
-    [["gmail","drive","google doc","google sheet","sheets","calendar","google photos","जीमेल"],"Gmail, Drive, Calendar जैसे Google apps से Gemini सीधे जुड़ा है।"],
-    [["map","maps","rasta","रास्ता","route","nearby","paas me","पास में","kitna door","कितनी दूर","hotel","restaurant","dhaba","ढाबा"],"रास्ता और आस-पास की जगहें Google Maps से Gemini अच्छे से बताता है।"],
-    [["news","khabar","खबर","समाचार","aaj","आज","today","latest","mausam","मौसम","weather","train","ट्रेन","flight","score","match","cricket","क्रिकेट","price","daam","दाम","कीमत"],"ताज़ा जानकारी (खबर, मौसम, train, daam) के लिए Gemini Google Search से जल्दी सही जवाब लाता है।"]
+    [["youtube","youtube video","summarize this video","यूट्यूब","video link","video ka summary","वीडियो का"],"YouTube is Google's, so Gemini can watch the video directly and summarize it."],
+    [["gmail","drive","google doc","google sheet","sheets","calendar","google photos","जीमेल"],"Gemini connects directly to Google apps like Gmail, Drive and Calendar."],
+    [["map","maps","rasta","रास्ता","route","directions","nearby","near me","paas me","पास में","kitna door","कितनी दूर","hotel","restaurant","dhaba","ढाबा"],"Gemini uses Google Maps to give directions and find places nearby."],
+    [["news","khabar","खबर","समाचार","aaj","आज","today","latest","mausam","मौसम","weather","train","ट्रेन","flight","score","match","cricket","क्रिकेट","price","daam","दाम","कीमत"],"For up-to-date info (news, weather, trains, prices), Gemini pulls fast answers from Google Search."]
   ],
   gpt:[
-    [["image","photo","फोटो","picture","तस्वीर","thumbnail","थंबनेल","poster","पोस्टर","logo","लोगो","drawing","cartoon","कार्टून","ghibli","wallpaper","banner"],"Image/photo बनाने और edit करने के लिए ChatGPT सबसे आसान है।"],
-    [["voice","आवाज़","awaaz","bol kar","बोलकर","speaking","spoken english","english bolna","interview practice","conversation practice","baat karo","बात करो"],"आवाज़ में बात करके practice करने के लिए ChatGPT का voice mode बढ़िया है।"],
-    [["joke","चुटकुला","shayari","शायरी","quick","jaldi","जल्दी","मज़ेदार"],"छोटे-मोटे मज़ेदार या जल्दी वाले सवालों के लिए ChatGPT ठीक रहता है।"]
+    [["image","photo","फोटो","picture","तस्वीर","thumbnail","थंबनेल","poster","पोस्टर","logo","लोगो","draw","illustration","cartoon","कार्टून","ghibli","wallpaper","banner"],"ChatGPT is the easiest for creating and editing images and photos."],
+    [["voice","आवाज़","awaaz","bol kar","बोलकर","speaking","talk to me","pronunciation","spoken english","english bolna","interview practice","conversation practice","baat karo","बात करो"],"ChatGPT's voice mode is great for practicing by talking out loud."],
+    [["joke","चुटकुला","fun fact","shayari","शायरी","quick","jaldi","जल्दी","मज़ेदार"],"ChatGPT works well for quick, fun, everyday questions."]
   ]
 };
 
 const CHIPS = [
-  ["Thumbnail बनाओ","मेरे YouTube shorts के लिए thumbnail photo बनाओ"],
-  ["Video summary","इस YouTube video का summary बताओ"],
-  ["Application लिखो","छुट्टी के लिए application लिखो"],
-  ["Coding","Python में एक calculator program बनाओ"],
-  ["रास्ता","प्रयागराज से कानपुर का रास्ता बताओ"],
-  ["English practice","मुझसे English में बात करके speaking practice कराओ"]
+  ["Make a thumbnail","Make a thumbnail image for my YouTube Shorts"],
+  ["Video summary","Summarize this YouTube video for me"],
+  ["Write an application","Write a leave application for me"],
+  ["Coding","Write a calculator program in Python"],
+  ["Directions","Give me directions from Prayagraj to Kanpur"],
+  ["English practice","Talk to me in English for speaking practice"]
 ];
 
 function score(text){
@@ -173,7 +173,7 @@ function decide(){
   v.className = "verdict " + AI[best].cls;
   document.getElementById("vname").textContent = AI[best].name;
   document.getElementById("vwhy").textContent = none
-    ? "इस सवाल में कोई ख़ास काम नहीं दिखा, तो तीनों चल जाएँगे। समझाने और लिखने वाले आम सवालों के लिए Claude अच्छा default है।"
+    ? "Nothing specific stood out, so any of the three will do. For general explaining and writing questions, Claude is a good default."
     : s[best].reasons[0];
   const open = document.getElementById("vopen");
   open.href = AI[best].url;
@@ -183,12 +183,12 @@ function decide(){
   if (second && s[second].pts > 0){
     sec.style.display = "block";
     sec.innerHTML = "";
-    const b = document.createElement("b"); b.textContent = "दूसरा option: " + AI[second].name + " — ";
+    const b = document.createElement("b"); b.textContent = "Second option: " + AI[second].name + " — ";
     const span = document.createElement("span"); span.textContent = s[second].reasons[0] + " ";
     const a = document.createElement("a"); a.href = AI[second].url; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "खोलो"; a.onclick = () => copyQ(text);
+    a.textContent = "Open"; a.onclick = () => copyQ(text);
     sec.append(b, span, a);
-  } else { sec.style.display = "none"; }
+  } else { sec.style.display = "none"; sec.textContent = ""; }
 
   document.getElementById("copied").textContent = "";
   res.style.display = "block";
@@ -200,9 +200,9 @@ function copyQ(text){
   const n = document.getElementById("copied");
   try {
     navigator.clipboard.writeText(text).then(
-      () => n.textContent = "सवाल copy हो गया — वहाँ जाकर paste कर दो।",
-      () => n.textContent = "Copy नहीं हुआ — सवाल खुद copy करके paste करो।");
-  } catch(e){ n.textContent = "Copy नहीं हुआ — सवाल खुद copy करके paste करो।"; }
+      () => n.textContent = "Question copied. Paste it there.",
+      () => n.textContent = "Couldn't copy. Please copy the question yourself and paste it.");
+  } catch(e){ n.textContent = "Couldn't copy. Please copy the question yourself and paste it."; }
 }
 
 document.getElementById("go").onclick = decide;
