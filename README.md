@@ -1,6 +1,6 @@
 # Which AI?
 
-A small web tool that reads your question and suggests whether **Claude**, **Gemini** or **ChatGPT** is the best one to ask.
+A small web tool that reads your question and suggests whether **Claude**, **Gemini**, **ChatGPT** or **Meta Muse** is the best one to ask.
 
 **Live:** https://mastermorn.github.io/Which-AI/
 

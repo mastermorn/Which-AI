@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Which AI? — Claude, Gemini or ChatGPT</title>
+<title>Which AI? — Claude, Gemini, ChatGPT or Meta Muse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#EEF1F6; --surface:#FFFFFF; --ink:#1B2340; --muted:#5A6380; --line:#D5DAE6;
-  --claude:#B8552F; --gemini:#2F62D6; --gpt:#16806A; --accent:#1B2340;
+  --claude:#B8552F; --gemini:#2F62D6; --gpt:#16806A; --muse:#9A2F9E; --accent:#1B2340;
   color-scheme: light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
@@ -18,13 +18,13 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#121729; --surface:#1C2238; --ink:#E9ECF5; --muted:#A3ABC4; --line:#2E3654;
-    --claude:#E58A63; --gemini:#7FA2F2; --gpt:#4FC3A5; --accent:#E9ECF5;
+    --claude:#E58A63; --gemini:#7FA2F2; --gpt:#4FC3A5; --muse:#D88BDA; --accent:#E9ECF5;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#121729; --surface:#1C2238; --ink:#E9ECF5; --muted:#A3ABC4; --line:#2E3654;
-  --claude:#E58A63; --gemini:#7FA2F2; --gpt:#4FC3A5; --accent:#E9ECF5;
+  --claude:#E58A63; --gemini:#7FA2F2; --gpt:#4FC3A5; --muse:#D88BDA; --accent:#E9ECF5;
   color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gemini);outline-off
   color:var(--ink);border:1px solid var(--line)}
 #result{margin-top:28px;display:none}
 .verdict{border-radius:18px;padding:22px 22px 20px;color:#fff;background:var(--claude)}
-.verdict.gemini{background:var(--gemini)} .verdict.gpt{background:var(--gpt)}
+.verdict.gemini{background:var(--gemini)} .verdict.gpt{background:var(--gpt)} .verdict.muse{background:var(--muse)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .verdict{color:#10131f} }
 .verdict small{font-size:1rem;opacity:.9}
 .verdict .name{font-size:clamp(2.6rem,12vw,4.2rem);font-weight:800;line-height:1;margin:4px 0 12px}
@@ -74,7 +74,7 @@ summary{cursor:pointer;font-weight:700}
 <body>
 <main>
   <h1>Which AI should I ask?</h1>
-  <p class="sub">Type your question and find out whether Claude, Gemini or ChatGPT is the best one to ask.</p>
+  <p class="sub">Type your question and find out whether Claude, Gemini, ChatGPT or Meta Muse is the best one to ask.</p>
 
   <label for="q" style="position:absolute;left:-9999px">Your question</label>
   <textarea id="q" placeholder="e.g. Make an animation for my YouTube Shorts… or: Summarize this video…"></textarea>
@@ -105,6 +105,8 @@ summary{cursor:pointer;font-weight:700}
       <p>Anything tied to Google: YouTube video summaries, Gmail, Drive, Google Maps (directions, places nearby), latest news, weather, trains and flights, and checking prices.</p>
       <h3><span class="dot" style="background:var(--gpt)"></span>ChatGPT</h3>
       <p>Creating or editing images (thumbnails, posters, cartoons), voice conversations for spoken English or interview practice, and quick everyday questions.</p>
+      <h3><span class="dot" style="background:var(--muse)"></span>Meta Muse</h3>
+      <p>Anything for Instagram, WhatsApp and Facebook: captions, hashtags, Reels ideas, quick edits of short videos, and catching up on what happened across your social apps.</p>
     </div>
   </details>
 </main>
@@ -113,7 +115,8 @@ summary{cursor:pointer;font-weight:700}
 const AI = {
   claude:{name:"Claude", cls:"", url:"https://claude.ai/new"},
   gemini:{name:"Gemini", cls:"gemini", url:"https://gemini.google.com/app"},
-  gpt:{name:"ChatGPT", cls:"gpt", url:"https://chatgpt.com/"}
+  gpt:{name:"ChatGPT", cls:"gpt", url:"https://chatgpt.com/"},
+  muse:{name:"Meta Muse", cls:"muse", url:"https://www.meta.ai/"}
 };
 
 // [keywords, reason] per AI — matches English, Hinglish and Hindi input
@@ -134,6 +137,11 @@ const RULES = {
     [["image","photo","फोटो","picture","तस्वीर","thumbnail","थंबनेल","poster","पोस्टर","logo","लोगो","draw","illustration","cartoon","कार्टून","ghibli","wallpaper","banner"],"ChatGPT is the easiest for creating and editing images and photos."],
     [["voice","आवाज़","awaaz","bol kar","बोलकर","speaking","talk to me","pronunciation","spoken english","english bolna","interview practice","conversation practice","baat karo","बात करो"],"ChatGPT's voice mode is great for practicing by talking out loud."],
     [["joke","चुटकुला","fun fact","shayari","शायरी","quick","jaldi","जल्दी","मज़ेदार"],"ChatGPT works well for quick, fun, everyday questions."]
+  ],
+  muse:[
+    [["instagram","insta","reel","whatsapp","facebook","fb page","messenger","इंस्टा","इंस्टाग्राम","व्हाट्सएप","फेसबुक"],"Meta Muse lives inside Instagram, WhatsApp and Facebook, so it knows those apps best."],
+    [["caption","hashtag","social media","followers","viral","कैप्शन","हैशटैग"],"For social media captions, hashtags and growth ideas, Meta Muse is built for exactly this."],
+    [["edit video","video edit","edit my video","cut video","short video","वीडियो एडिट"],"Meta Muse is good at quickly cutting and editing short-form videos."]
   ]
 };
 
@@ -143,7 +151,8 @@ const CHIPS = [
   ["Write an application","Write a leave application for me"],
   ["Coding","Write a calculator program in Python"],
   ["Directions","Give me directions from Prayagraj to Kanpur"],
-  ["English practice","Talk to me in English for speaking practice"]
+  ["English practice","Talk to me in English for speaking practice"],
+  ["Instagram caption","Write a caption and hashtags for my Instagram reel"]
 ];
 
 function score(text){
